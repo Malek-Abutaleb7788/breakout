@@ -1,0 +1,115 @@
+import turtle
+import time
+
+scr=turtle.Screen()
+scr.setup(600,400)
+scr.tracer(0)
+scr.bgcolor("pink")
+
+#player
+paddle=turtle.Turtle()
+paddle.shape("square")
+paddle.up()
+paddle.goto(0, -150)
+paddle.speed(0)
+paddle_width=20
+
+#ball
+ball=turtle.Turtle()
+ball.shape("circle")
+ball.color("red")
+ball.up()
+ball.speed(0)
+ball.goto(0, 0)
+ball.dx=2
+ball.dy=-2
+
+#bricks
+bricks=[]
+colors=["blue", "green", "purple", "yellow",]
+
+for row in range(2):
+  for col in range(-250, 300, 50):
+    brick=turtle.Turtle()
+    brick.shape("square")
+    brick.color(colors[row])
+    brick.up()
+    brick.speed(0)
+    brick.goto(col, 150-(row*30))
+    bricks.append(brick)
+  
+#score
+score=0
+score_display=turtle.Turtle()
+score_display.color("black")
+score_display.up()
+score_display.hideturtle()
+score_display.goto(-180, 180)
+score_display.write(f"score {score}", align="center", font=("courier", 16, "normal"))
+
+
+deaths = 0
+#movement
+def move_left():
+  x=paddle.xcor()
+  if x >-300:
+    paddle.setx(x-40)
+
+def move_right():
+  x=paddle.xcor()
+  if x <300:
+    paddle.setx(x+40)
+
+scr.listen()
+scr.onkey(move_left, "a")
+scr.onkey(move_right, "d")
+
+game_started=False
+def start_game(x, y):
+  global game_started
+  game_started=True
+
+scr.onclick(start_game)\
+
+def start_screen():
+  pass
+
+timer =0
+backup_timer = 0
+
+while True:
+  scr.update()
+  time.sleep(0.01)
+  if not game_started:
+    continue
+  ball.setx(ball.xcor()+ball.dx)
+  ball.sety(ball.ycor()+ball.dy)
+  # ball colllision with walls
+  if (ball.xcor() > 290) or (ball.xcor() < -290):
+    ball.dx *= -1
+    if ball.ycor()<-290:
+      ball.goto(0,0)
+      ball.dy *= -1
+      game_started=False
+      score=0
+      score_display.clear()
+      score_display.write(f"score {score}", align="center", font=("courier", 16, "normal"))
+    deaths += 1
+    #ball collision with player
+    if(ball.ycor()>-250 and ball.ycor()<-180) and (paddle.xcor()-paddle_width//2<ball.xcor()<paddle.xcor()+paddle_width//2):
+      ball.dy *= -1
+    # ball collision with bricks
+    for brick in bricks:
+      if abs(ball.xcor()-brick.xcor())<40 and abs(ball.ycor()-brick.ycor())<15:
+        ball.dy *= -1
+        brick.hideturtle()
+        bricks.remove(brick)
+        score += 100
+        score_display.write(f"score {score}", align="center", font=("courier", 16, "normal"))
+    if not bricks:
+      scr.clear()
+      scr.bgcolor="black"
+      end_time=time.time()
+      score_display.write(f"GAME OVER\nfinal score: {score}\ndeaths:{deaths}", align = "center", font=("arial", 30, "normal"))
+      time.sleep(5)
+      scr.clear()
